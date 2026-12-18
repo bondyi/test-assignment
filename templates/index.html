@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Assignment</title>
+</head>
+<body>
+    <h1>WebSocket status: <span id="status">Disconnected</span></h1>
+
+    <button id="connectBtn">Connect</button>
+    <button id="disconnectBtn" disabled>Disconnect</button>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const status = document.getElementById("status");
+
+            const connectBtn = document.getElementById("connectBtn");
+            const disconnectBtn = document.getElementById("disconnectBtn");
+
+            const wsUrl = `ws://${window.location.host}/ws/echo/`;
+
+            let socket = null;
+
+            function connect() {
+                if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+                    return;
+                }
+
+                status.textContent = "Connecting...";
+                connectBtn.disabled = true;
+
+                socket = new WebSocket(wsUrl);
+
+                socket.onopen = () => {
+                    status.textContent = "Connected";
+                    disconnectBtn.disabled = false;
+                    console.log("WebSocket connection established.");
+                };
+
+                socket.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    console.log("Message from server:", data);
+                };
+
+                socket.onclose = (event) => {
+                    status.textContent = "Disconnected";
+                    connectBtn.disabled = false;
+                    disconnectBtn.disabled = true;
+                    socket = null;
+                    console.warn("WebSocket closed:", event.code, event.reason);
+                };
+
+                socket.onerror = (error) => {
+                    console.error("WebSocket error:", error);
+                };
+            }
+
+            function disconnect() {
+                if (socket) {
+                    socket.close();
+                }
+            }
+
+            connectBtn.addEventListener("click", connect);
+            disconnectBtn.addEventListener("click", disconnect);
+        });
+    </script>
+</body>
+</html>
