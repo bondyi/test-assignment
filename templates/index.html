@@ -9,12 +9,18 @@
     <button id="connectBtn">Connect</button>
     <button id="disconnectBtn" disabled>Disconnect</button>
 
+    <div>
+        <input id="messageInput" type="text" disabled />
+        <button id="sendBtn" disabled>Send</button>
+    </div>
+
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const status = document.getElementById("status");
-
             const connectBtn = document.getElementById("connectBtn");
             const disconnectBtn = document.getElementById("disconnectBtn");
+            const messageInput = document.getElementById("messageInput");
+            const sendBtn = document.getElementById("sendBtn");
 
             const wsUrl = `ws://${window.location.host}/ws/echo/`;
 
@@ -33,6 +39,8 @@
                 socket.onopen = () => {
                     status.textContent = "Connected";
                     disconnectBtn.disabled = false;
+                    messageInput.disabled = false;
+                    sendBtn.disabled = false;
                     console.log("WebSocket connection established.");
                 };
 
@@ -45,6 +53,8 @@
                     status.textContent = "Disconnected";
                     connectBtn.disabled = false;
                     disconnectBtn.disabled = true;
+                    messageInput.disabled = true;
+                    sendBtn.disabled = true;
                     socket = null;
                     console.warn("WebSocket closed:", event.code, event.reason);
                 };
@@ -60,8 +70,18 @@
                 }
             }
 
+            function sendMessage() {
+                const text = messageInput.value.trim();
+                if (!text || !socket || socket.readyState !== WebSocket.OPEN) {
+                    return;
+                }
+                socket.send(JSON.stringify({ message: text }));
+                messageInput.value = "";
+            }
+
             connectBtn.addEventListener("click", connect);
             disconnectBtn.addEventListener("click", disconnect);
+            sendBtn.addEventListener("click", sendMessage);
         });
     </script>
 </body>
